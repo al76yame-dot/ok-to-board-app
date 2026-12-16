@@ -311,12 +311,10 @@
       </div>
     </div>
     <div class="actions">
-      <button id="btnGenerate" class="btn-primary" onclick="generate()">توليد الوثيقة</button>
-      <button id="btnIssue" class="btn-print" onclick="issueDocument()" style="background:#c62828">🔒 إصدار وقفل الوثيقة</button>
-      <button class="btn-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
-      <button id="btnUnlock" class="btn-secondary" onclick="unlockForm()" style="display:none">🔓 فتح القفل (إصدار جديد)</button>
-      <button class="btn-secondary" onclick="resetForm()">مسح</button>
-      <button id="btnInstall" class="btn-primary" style="display:none;background:#198754" onclick="installApp()">📲 تثبيت كتطبيق</button>
+      <button id="btnGenerate" class="btn-primary" style="display:none" onclick="generate()">توليد الوثيقة</button>
+      <button id="btnIssue" class="btn-print" onclick="issueDocument()" style="display:none">🔒 إصدار وقفل الوثيقة</button>
+      <button class="btn-print" onclick="printDocument()">🖨️ طباعة الوثيقة</button>
+      <button id="btnUnlock" class="btn-secondary" onclick="unlockForm()" style="display:none">✏️ تعديل</button>
     </div>
     <div id="issuedBadge" style="display:none;margin-top:10px;padding:10px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;color:#856404;font-size:13px">
       🔒 <b>تم إصدار الوثيقة وقفلها.</b> الرقم التسلسلي: <b id="badgeSeq" style="color:#c62828"></b> — لا يمكن تعديلها. لإصدار وثيقة جديدة اضغط "فتح القفل".
@@ -898,6 +896,11 @@
     }
   }
 
+  async function printDocument() {
+    if (!isIssued) { await issueDocument(); if (!isIssued) return; }
+    window.print();
+  }
+
   function unlockForm() {
     if (!confirm('سيتم فتح النموذج لإصدار وثيقة جديدة. هل تريد المتابعة؟')) return;
     document.querySelectorAll('.panel input, .panel select').forEach(el => {
@@ -906,7 +909,6 @@
       el.style.cursor = '';
     });
     $('btnGenerate').disabled = false;
-    $('btnIssue').style.display = 'inline-block';
     $('btnUnlock').style.display = 'none';
     $('issuedBadge').style.display = 'none';
     $('doc_seq').textContent = '—';
