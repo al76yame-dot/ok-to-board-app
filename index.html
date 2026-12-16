@@ -534,7 +534,6 @@
     }
 
     try {
-      localStorage.setItem('okToBoard:last', JSON.stringify(data));
     } catch(e){}
   }
 
@@ -547,17 +546,7 @@
 
   // تحميل آخر إدخال
   try {
-    const saved = JSON.parse(localStorage.getItem('okToBoard:last') || '{}');
-    if (saved.name) {
-      $('name_ar').value = saved.name || '';
-      $('name_en').value = saved.name_en || '';
-      $('passport').value = saved.passport || '';
-      $('birth').value = saved.birth || '';
-      $('nationality').value = saved.nationality || 'ليبيا | Libya';
-      $('airline').value = saved.airline || '';
-      $('flight').value = saved.flight || '';
-      $('arrival').value = saved.arrival || '';
-    }
+    localStorage.removeItem('okToBoard:last');
   } catch(e){}
 
   initDefaults();
