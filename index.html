@@ -314,7 +314,6 @@
       <button id="btnGenerate" class="btn-primary" style="display:none" onclick="generate()">توليد الوثيقة</button>
       <button id="btnIssue" class="btn-print" onclick="issueDocument()" style="display:none">🔒 إصدار وقفل الوثيقة</button>
       <button class="btn-print" onclick="printDocument()">🖨️ طباعة الوثيقة</button>
-      <button id="btnUnlock" class="btn-secondary" onclick="unlockForm()" style="display:none">✏️ تعديل</button>
     </div>
     <div id="issuedBadge" style="display:none;margin-top:10px;padding:10px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;color:#856404;font-size:13px">
       🔒 <b>تم إصدار الوثيقة وقفلها.</b> الرقم التسلسلي: <b id="badgeSeq" style="color:#c62828"></b> — لا يمكن تعديلها. لإصدار وثيقة جديدة اضغط "فتح القفل".
@@ -797,7 +796,8 @@
   }
 
   // ===== إصدار الوثيقة وقفل النموذج =====
-  let isIssued = false;
+  let lastSig = null;
+  const docSig = () => [...document.querySelectorAll('.panel input, .panel select')].map(e => e.value).join('|');
 
   async function issueDocument() {
     generate(); // ضمان أحدث بيانات
@@ -815,7 +815,6 @@
       }
     }
 
-    if (!confirm('⚠️ تنبيه: بعد الإصدار سيتم قفل الوثيقة ولن يمكن تعديلها.\n\nهل تريد المتابعة؟')) return;
 
     const issuedBy = getIssuedBy();
     const issuedAt = new Date();
@@ -865,17 +864,7 @@
       alert('⚠️ تنبيه: تم إصدار الوثيقة محلياً لكن فشل حفظها على السيرفر المركزي.\nسيتم مزامنتها لاحقاً.');
     }
 
-    // قفل جميع الحقول
-    document.querySelectorAll('.panel input, .panel select').forEach(el => {
-      el.disabled = true;
-      el.style.background = '#f0f0f0';
-      el.style.cursor = 'not-allowed';
-    });
-    $('btnGenerate').disabled = true;
-    $('btnIssue').style.display = 'none';
-    $('btnUnlock').style.display = 'inline-block';
-    $('issuedBadge').style.display = 'block';
-    isIssued = true;
+    lastSig = docSig();
 
     // إعادة توليد QR بحيث يحتوي docId و hash
     const verifyBase = location.origin + location.pathname.replace(/[^/]*$/, '') + 'verify.html';
@@ -897,26 +886,10 @@
   }
 
   async function printDocument() {
-    if (!isIssued) { await issueDocument(); if (!isIssued) return; }
+    if (docSig() !== lastSig) { await issueDocument(); if (docSig() !== lastSig) return; }
     window.print();
   }
 
-  function unlockForm() {
-    if (!confirm('سيتم فتح النموذج لإصدار وثيقة جديدة. هل تريد المتابعة؟')) return;
-    document.querySelectorAll('.panel input, .panel select').forEach(el => {
-      el.disabled = false;
-      el.style.background = '';
-      el.style.cursor = '';
-    });
-    $('btnGenerate').disabled = false;
-    $('btnUnlock').style.display = 'none';
-    $('issuedBadge').style.display = 'none';
-    $('doc_seq').textContent = '—';
-    $('doc_id').textContent = '—';
-    $('doc_hash').textContent = '—';
-    $('doc_issued_at').textContent = '—';
-    isIssued = false;
-  }
 
   // تحديث الوثيقة تلقائياً عند تعديل أي حقل
   document.querySelectorAll('input, select').forEach(el => {
