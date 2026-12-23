@@ -1,10 +1,10 @@
-const CACHE = 'okboard-v27';
+const CACHE = 'okboard-v28';
 const ASSETS = [
   './',
   './index.html',
   './verify.html',
   './manifest.json',
-  './logo.svg',
+  './logo.png',
   './stamp.png',
   'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js'
 ];
